@@ -1,0 +1,131 @@
+table itens
+	lineageTag: d6bd2c8d-41b4-4f52-90a2-e73639b767a2
+
+	measure 'Valor dos produtos entregues' = CALCULATE(SUM(itens[preco]), KEEPFILTERS(itens[status_pedido] = "delivered"))
+		formatString: "R$ "#,0.00
+		lineageTag: cf7b2782-850f-4bd3-82e7-f76bd4178a07
+
+	measure 'Pedidos entregues' = CALCULATE(DISTINCTCOUNT(itens[id_pedido]), KEEPFILTERS(itens[status_pedido] = "delivered"))
+		formatString: #,0
+		lineageTag: d1926045-8bd9-4bcf-a68c-a57a015cf082
+
+	measure 'Ticket médio sem frete' = DIVIDE([Valor dos produtos entregues], [Pedidos entregues])
+		formatString: "R$ "#,0.00
+		lineageTag: 948ef9ae-03a9-436e-a92f-35fecb6ac19c
+
+	measure 'Pedidos registrados' = DISTINCTCOUNT(itens[id_pedido])
+		formatString: #,0
+		lineageTag: fc930aad-19a3-410f-bd07-4f57cd0458e0
+
+	column id_pedido
+		dataType: string
+		lineageTag: 0edf5c36-abc0-4cbc-954b-8b9d268d13e6
+		summarizeBy: none
+		sourceColumn: id_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column numero_item
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e7d7405-778c-41ef-add3-997bd15c830d
+		summarizeBy: sum
+		sourceColumn: numero_item
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: string
+		lineageTag: fc1d94ec-1b20-42b8-9ee3-39a69b6bf179
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_produto
+		dataType: string
+		lineageTag: 3d2fd783-7c1b-4b09-a3c5-9c7d5044f9d5
+		summarizeBy: none
+		sourceColumn: id_produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_vendedor
+		dataType: string
+		lineageTag: a41db5fc-e346-427e-a858-4b169805396e
+		summarizeBy: none
+		sourceColumn: id_vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_pedido
+		dataType: string
+		lineageTag: 459145c1-f75b-46d9-8889-4d5636d2e92f
+		summarizeBy: none
+		sourceColumn: status_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_compra
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 66193371-d39d-40f1-8556-8aa3b4ccab37
+		summarizeBy: none
+		sourceColumn: data_compra
+
+		variation Variação
+			isDefault
+			relationship: e2a9bbbd-6081-4301-81ed-88ff02f2ce69
+			defaultHierarchy: LocalDateTable_76054655-7c47-4a6f-86be-25cd5bec3882.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco
+		dataType: double
+		lineageTag: d5fac0c0-a271-4959-ad22-f6fce2707c76
+		summarizeBy: sum
+		sourceColumn: preco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_frete
+		dataType: double
+		lineageTag: 19e451ad-d339-4973-88a4-56395b3b410a
+		summarizeBy: sum
+		sourceColumn: valor_frete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total_item
+		dataType: double
+		lineageTag: 31a5bd50-c125-4511-9ee1-3d6397c69396
+		summarizeBy: sum
+		sourceColumn: valor_total_item
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Mês da compra' = IF(NOT ISBLANK(itens[data_compra]), DATE(YEAR(itens[data_compra]), MONTH(itens[data_compra]), 1))
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: f72ff27d-ce3b-4394-8e5e-f36b8e30cac8
+		summarizeBy: none
+
+	partition itens = m
+		mode: import
+		source =
+				let
+				  Origem = AzurePostgreSQL.Database("localhost:5432", "ecommerce_dw", [CommandTimeout = null]),
+				  #"Navegação 1" = Origem{[Schema = "analytics", Item = "fato_itens_pedido"]}[Data]
+				in
+				  #"Navegação 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

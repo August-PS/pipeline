@@ -1,0 +1,29 @@
+Valor dos produtos entregues =
+CALCULATE (
+    SUM ( 'Itens'[preco] ),
+    'Itens'[status_pedido] = "delivered"
+)
+
+Pedidos entregues com itens =
+CALCULATE (
+    DISTINCTCOUNT ( 'Itens'[id_pedido] ),
+    'Itens'[status_pedido] = "delivered"
+)
+
+Ticket médio sem frete =
+DIVIDE ( [Valor dos produtos entregues], [Pedidos entregues com itens] )
+
+Entregas avaliadas =
+CALCULATE (
+    COUNTROWS ( 'Pedidos' ),
+    'Pedidos'[situacao_prazo] IN { "No prazo", "Em atraso" }
+)
+
+Entregas no prazo =
+CALCULATE (
+    COUNTROWS ( 'Pedidos' ),
+    'Pedidos'[situacao_prazo] = "No prazo"
+)
+
+% de entregas no prazo =
+DIVIDE ( COALESCE ( [Entregas no prazo], 0 ), [Entregas avaliadas] )

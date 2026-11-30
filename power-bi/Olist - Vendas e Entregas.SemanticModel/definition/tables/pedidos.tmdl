@@ -1,0 +1,67 @@
+table pedidos
+	lineageTag: 5c0333f5-389f-4c17-9bdb-fa9b6ce55e73
+
+	measure 'Entregas avaliadas' = CALCULATE(COUNTROWS(pedidos), KEEPFILTERS(pedidos[situacao_prazo] IN {"No prazo", "Em atraso"}))
+		formatString: #,0
+		lineageTag: 23b662c6-d1d6-4fe9-ac48-d3da114fd690
+
+	measure 'Entregas em atraso' = CALCULATE(COUNTROWS(pedidos), KEEPFILTERS(pedidos[situacao_prazo] = "Em atraso"))
+		formatString: #,0
+		lineageTag: 47da1d4a-f3b4-4501-afc7-a02ee10f5216
+
+	measure '% no prazo' = DIVIDE([Entregas avaliadas] - COALESCE([Entregas em atraso], 0), [Entregas avaliadas])
+		formatString: 0.0%
+		lineageTag: 48ede471-9b87-43bd-866e-f6498cc40d37
+
+	column id_pedido
+		dataType: string
+		lineageTag: 1a44ba71-bcec-4ef9-9f02-e2a9faaf245e
+		summarizeBy: none
+		sourceColumn: id_pedido
+
+	column situacao_prazo
+		dataType: string
+		lineageTag: 9a11aaab-b113-4c65-8aa7-c26acf305ed8
+		summarizeBy: none
+		sourceColumn: situacao_prazo
+
+	column 'Mês da compra'
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: d7440934-0bb5-4c6d-8a40-e4dc92900c86
+		summarizeBy: none
+		sourceColumn: mes_compra
+
+		variation Variação
+			isDefault
+			relationship: 62845588-cd14-4144-9b79-e0397794e294
+			defaultHierarchy: LocalDateTable_8bfe0679-1af0-4fdd-9511-9253029c7a2a.'Hierarquia de datas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estado
+		dataType: string
+		lineageTag: da07af8e-7d6e-4479-a098-30b1e6ccecb4
+		summarizeBy: none
+		sourceColumn: estado
+
+	partition pedidos = m
+		mode: import
+		source =
+				let
+				    Origem = AzurePostgreSQL.Database("localhost:5432", "ecommerce_dw", [CommandTimeout = null]),
+				    Pedidos = Origem{[Schema = "staging", Item = "pedidos"]}[Data],
+				    Clientes = Origem{[Schema = "analytics", Item = "dim_clientes"]}[Data],
+				    Colunas = Table.SelectColumns(Pedidos, {"id_pedido", "id_cliente", "data_compra", "status_pedido", "data_entrega_cliente", "data_entrega_estimada"}),
+				    Prazo = Table.AddColumn(Colunas, "situacao_prazo", each
+				        if [status_pedido] <> "delivered" then "Não entregue"
+				        else if [data_entrega_cliente] = null or [data_entrega_estimada] = null then "Sem datas"
+				        else if Date.From([data_entrega_cliente]) <= Date.From([data_entrega_estimada]) then "No prazo"
+				        else "Em atraso", type text),
+				    Mes = Table.AddColumn(Prazo, "mes_compra", each Date.StartOfMonth(Date.From([data_compra])), type date),
+				    Juncao = Table.NestedJoin(Mes, {"id_cliente"}, Clientes, {"id_cliente"}, "cliente", JoinKind.LeftOuter),
+				    Estado = Table.ExpandTableColumn(Juncao, "cliente", {"estado"}, {"estado"}),
+				    Resultado = Table.SelectColumns(Estado, {"id_pedido", "situacao_prazo", "mes_compra", "estado"})
+				in
+				    Resultado
+

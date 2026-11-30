@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Olist - Vendas e Entregas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2198556b-4965-404b-8474-9d6ff7807e57"
+  }
+}

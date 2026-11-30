@@ -1,0 +1,23 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["itens","pedidos"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table itens
+ref table DateTableTemplate_624c8cc9-b16d-4c93-b52a-347d5b06167e
+ref table LocalDateTable_76054655-7c47-4a6f-86be-25cd5bec3882
+ref table pedidos
+ref table LocalDateTable_8bfe0679-1af0-4fdd-9511-9253029c7a2a
+
+ref cultureInfo pt-BR
+

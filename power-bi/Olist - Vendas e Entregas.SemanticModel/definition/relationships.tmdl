@@ -1,0 +1,10 @@
+relationship e2a9bbbd-6081-4301-81ed-88ff02f2ce69
+	joinOnDateBehavior: datePartOnly
+	fromColumn: itens.data_compra
+	toColumn: LocalDateTable_76054655-7c47-4a6f-86be-25cd5bec3882.Date
+
+relationship 62845588-cd14-4144-9b79-e0397794e294
+	joinOnDateBehavior: datePartOnly
+	fromColumn: pedidos.'Mês da compra'
+	toColumn: LocalDateTable_8bfe0679-1af0-4fdd-9511-9253029c7a2a.Date
+
